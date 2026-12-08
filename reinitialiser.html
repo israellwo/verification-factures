@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Nouveau mot de passe — ILMTech LWO</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f5f7fa; --fg:#14212e; --card:#ffffff; --line:#d3dce5; --ok:#1b7f3b; --bad:#c62828; --accent:#0b6e99; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0e1620; --fg:#e8eef4; --card:#17222e; --line:#2c3b4a; --ok:#4cd07d; --bad:#ff7b72; --accent:#5ec8f2; } }
+  body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif; background:var(--bg); color:var(--fg); }
+  main { max-width: 520px; margin: 0 auto; padding: 20px 16px 48px; }
+  h1 { font-size: 1.4rem; margin: 8px 0 4px; }
+  p { line-height: 1.45; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:14px; }
+  label { display:block; font-weight:600; margin:10px 0 6px; }
+  input { width:100%; box-sizing:border-box; font-size:1.1rem; padding:12px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); }
+  button, a.btn { display:block; text-align:center; text-decoration:none; margin-top:14px; width:100%; box-sizing:border-box; font-size:1.05rem; font-weight:700; padding:12px; border:0; border-radius:8px; background:var(--accent); color:#fff; cursor:pointer; }
+  button:disabled { opacity:.6; }
+  ul { margin:8px 0 0; padding-left:20px; font-size:.92rem; }
+  li.ok { color:var(--ok); }
+  .msg { font-weight:700; margin-top:12px; }
+  .ok { color:var(--ok); } .bad { color:var(--bad); }
+  small { display:block; margin-top:12px; opacity:.75; line-height:1.4; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Nouveau mot de passe ILMTech LWO</h1>
+  <p>Choisissez le nouveau mot de passe de votre compte <b>ILMTech LWO</b>. Ce n’est <b>pas</b> le mot de passe de Google ni de Gmail.</p>
+  <div id="form" class="card" hidden>
+    <label for="p1">Nouveau mot de passe</label>
+    <input id="p1" type="password" autocomplete="new-password">
+    <label for="p2">Retapez le même mot de passe</label>
+    <input id="p2" type="password" autocomplete="new-password">
+    <label><input id="show" type="checkbox" style="width:auto"> Afficher</label>
+    <ul id="rules"></ul>
+    <button id="go" type="button">Enregistrer le nouveau mot de passe</button>
+    <div id="msg" class="msg"></div>
+  </div>
+  <div id="done" class="card" hidden>
+    <p class="ok"><b>C’est fait : votre mot de passe est changé.</b></p>
+    <p>Retournez dans l’application ILMTech LWO et connectez-vous avec votre e-mail et le NOUVEAU mot de passe. Pour votre sécurité, tous vos appareils ont été déconnectés.</p>
+    <a class="btn" href="intent://login-callback#Intent;scheme=com.ilmtechlwopro;package=com.ilmtechlwopro;end">Ouvrir ILMTech LWO</a>
+    <small>Si le bouton ne marche pas, ouvrez simplement l’application vous-même.</small>
+  </div>
+  <div id="bad" class="card" hidden>
+    <p class="bad"><b id="badtitle">Ce lien ne marche plus.</b></p>
+    <p id="badtext">Il a déjà servi, ou il est trop ancien. Dans l’application : Profil → Connexion → « Mot de passe oublié ? » pour recevoir un nouveau lien. Vous pouvez aussi taper le code reçu dans l’application (« J’ai reçu un code »).</p>
+  </div>
+  <small>Cette page ne garde rien : le code secret du lien reste sur votre téléphone et n’est envoyé qu’au serveur ILMTech LWO, au moment où vous enregistrez.</small>
+</main>
+<script>
+(function () {
+  var URL_BASE = 'https://bhaqnasfytithptrzplb.supabase.co';
+  var KEY = 'sb_publishable_RS0fGhSo_-BPqGlT0f6M6Q_UDImvR0A'; // clé PUBLIQUE (la même que dans l'application)
+  var h = {};
+  (location.hash || '').replace(/^#/, '').split('&').forEach(function (kv) {
+    var i = kv.indexOf('='); if (i > 0) h[decodeURIComponent(kv.slice(0, i))] = decodeURIComponent(kv.slice(i + 1).replace(/\+/g, ' '));
+  });
+  try { history.replaceState(null, '', location.pathname); } catch (e) {} // le jeton quitte la barre d'adresse et l'historique
+  var th = h.th || '', access = (h.type === 'recovery' && h.access_token) ? h.access_token : '';
+  var $ = function (id) { return document.getElementById(id); };
+  function bad(title, text) { $('form').hidden = true; $('bad').hidden = false; if (title) $('badtitle').textContent = title; if (text) $('badtext').textContent = text; }
+  if (h.error || h.error_code) { bad(); return; }
+  if (!th && !access) { bad('Lien incomplet.', 'Ouvrez le lien directement depuis l’e-mail reçu (sans le recopier). Ou demandez un nouveau lien dans l’application : « Mot de passe oublié ? ».'); return; }
+  $('form').hidden = false;
+  var rules = [
+    ['8 caractères au moins (64 au plus)', function (p) { return p.length >= 8 && p.length <= 64; }],
+    ['une lettre minuscule', function (p) { return /[a-z]/.test(p); }],
+    ['une lettre MAJUSCULE', function (p) { return /[A-Z]/.test(p); }],
+    ['un chiffre', function (p) { return /[0-9]/.test(p); }],
+    ['un symbole (! ? # @ $ %…)', function (p) { return /[^A-Za-z0-9]/.test(p); }],
+    ['pas un mot trop facile (azerty, 123456, ilmtech…)', function (p) { var l = p.toLowerCase(); return !['password','motdepasse','azerty','qwerty','123456','111111','000000','admin','ilmtech'].some(function (w) { return l.indexOf(w) >= 0; }); }]
+  ];
+  function draw() {
+    var p = $('p1').value, ul = $('rules'); ul.textContent = '';
+    rules.forEach(function (r) { var li = document.createElement('li'); var ok = r[1](p); li.textContent = (ok ? '✓ ' : '• ') + r[0]; if (ok) li.className = 'ok'; ul.appendChild(li); });
+  }
+  $('p1').addEventListener('input', draw); draw();
+  $('show').addEventListener('change', function () { var t = this.checked ? 'text' : 'password'; $('p1').type = t; $('p2').type = t; });
+  function say(t, cls) { $('msg').textContent = t; $('msg').className = 'msg ' + (cls || ''); }
+  function done() { $('form').hidden = true; $('done').hidden = false; }
+  $('go').addEventListener('click', function () {
+    var p = $('p1').value;
+    if (!rules.every(function (r) { return r[1](p); })) { say('Le mot de passe ne respecte pas encore toutes les règles ci-dessus.', 'bad'); return; }
+    if (p !== $('p2').value) { say('Les deux mots de passe ne sont pas identiques.', 'bad'); return; }
+    $('go').disabled = true; say('Enregistrement…');
+    var req = th
+      ? fetch(URL_BASE + '/functions/v1/backup-recovery', { method: 'POST', headers: { 'Content-Type': 'application/json', 'apikey': KEY },
+          body: JSON.stringify({ action: 'reset', th: th, password: p }) }).then(function (r) { return r.json(); })
+      : fetch(URL_BASE + '/auth/v1/user', { method: 'PUT', headers: { 'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + access },
+          body: JSON.stringify({ password: p }) }).then(function (r) {
+            if (r.ok) { fetch(URL_BASE + '/auth/v1/logout?scope=global', { method: 'POST', headers: { 'apikey': KEY, 'Authorization': 'Bearer ' + access } }).catch(function () {}); return { ok: true }; }
+            return r.json().then(function (j) { var m = String((j && (j.msg || j.error_description || j.message)) || ''); return { ok: false, error: /expired|invalid|jwt/i.test(m) ? 'expired' : (/same/i.test(m) ? 'same' : 'weak'), again: true }; });
+          });
+    req.then(function (r) {
+      if (r && r.ok) { done(); return; }
+      var e = r && r.error;
+      if (e === 'weak') { say('Mot de passe refusé : il ne doit pas contenir votre adresse e-mail et doit respecter toutes les règles.', 'bad'); if (!r.again) bad(); return; }
+      if (e === 'same') { say('C’est déjà votre mot de passe actuel : choisissez-en un autre.', 'bad'); return; }
+      if (e === 'expired' || e === 'bad_code') { bad(); return; }
+      say('Le serveur n’a pas pu enregistrer. Réessayez dans un instant.', 'bad');
+    }).catch(function () {
+      say('Pas de connexion au serveur. Vérifiez Internet et réessayez (si votre navigateur économise les données, désactivez ce mode ou ouvrez le lien avec un autre navigateur).', 'bad');
+    }).then(function () { $('go').disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
