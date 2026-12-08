@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Devis ILMTech LWO</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b1624; color: #eef3f8; margin: 0; padding: 24px; text-align: center; }
+  .card { max-width: 420px; margin: 40px auto; background: #12233a; border-radius: 16px; padding: 24px; }
+  a.btn { display: block; margin: 18px 0 8px; padding: 14px; border-radius: 12px; background: #1b7f3b; color: #fff; text-decoration: none; font-weight: bold; }
+  p { line-height: 1.5; }
+  small { color: #9fb3c8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Un devis vous attend</h2>
+  <p>Un professionnel vous a envoyé un devis dans l'application <b>ILMTech LWO</b>.</p>
+  <a class="btn" id="open" href="#">Ouvrir le devis dans ILMTech LWO</a>
+  <p><small>Rien ne s'ouvre ? Installez ILMTech LWO depuis Google Play, connectez-vous avec votre compte, puis ouvrez « Mes missions ».</small></p>
+</div>
+<script>
+  var m = (new URLSearchParams(location.search).get('m') || '').toLowerCase();
+  var ok = /^[0-9a-f-]{36}$/.test(m);
+  var target = ok ? 'com.ilmtechlwopro://devis/' + m : '';
+  var a = document.getElementById('open');
+  if (ok) { a.href = target; setTimeout(function () { location.href = target; }, 300); }
+  else { a.textContent = 'Lien incomplet'; a.removeAttribute('href'); }
+</script>
+</body>
+</html>
