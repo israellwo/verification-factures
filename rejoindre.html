@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rejoindre ILMTech LWO</title>
+<style>
+  body { font-family: system-ui, sans-serif; background: #0b1624; color: #eef3f8; margin: 0; padding: 24px; text-align: center; }
+  .card { max-width: 420px; margin: 30px auto; background: #12233a; border-radius: 16px; padding: 24px; }
+  .code { font-size: 28px; font-weight: 900; letter-spacing: 2px; color: #4fc3f7; margin: 10px 0; }
+  a.btn, button { display: block; width: 100%; box-sizing: border-box; margin: 12px 0; padding: 14px; border-radius: 12px; border: 0;
+    background: #1b7f3b; color: #fff; text-decoration: none; font-weight: bold; font-size: 16px; }
+  a.alt { background: #1f4e79; }
+  p { line-height: 1.5; } small { color: #9fb3c8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h2>Devenez professionnel sur ILMTech LWO</h2>
+  <p>Votre code de sous-administrateur :</p>
+  <div class="code" id="code">—</div>
+  <a class="btn" id="open" href="#">1. J'ai l'application : l'ouvrir avec ce code</a>
+  <a class="btn alt" href="https://play.google.com/store/apps/details?id=com.ilmtechlwopro">2. Je n'ai pas l'application : l'installer</a>
+  <button id="copy">Copier le code</button>
+  <p><small>Après l'installation, revenez sur ce lien et touchez « 1 ». Le code sera appliqué tout seul quand vous serez inscrit ou connecté.
+  Sinon : Paramètres → Code de mon sous-administrateur, puis tapez le code.</small></p>
+</div>
+<script>
+  var c = (new URLSearchParams(location.search).get('code') || '').toUpperCase().trim();
+  var ok = /^SA-[A-Z0-9]{4,12}$/.test(c);
+  var a = document.getElementById('open');
+  document.getElementById('code').textContent = ok ? c : 'Lien incomplet';
+  if (ok) { var t = 'com.ilmtechlwopro://rejoindre/' + c; a.href = t; setTimeout(function () { location.href = t; }, 400); }
+  else { a.removeAttribute('href'); }
+  document.getElementById('copy').onclick = function () {
+    if (!ok) return;
+    if (navigator.clipboard) navigator.clipboard.writeText(c).then(function () { document.getElementById('copy').textContent = 'Code copié'; });
+  };
+</script>
+</body>
+</html>
