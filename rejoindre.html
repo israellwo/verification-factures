@@ -27,7 +27,7 @@
 </div>
 <script>
   var c = (new URLSearchParams(location.search).get('code') || '').toUpperCase().trim();
-  var ok = /^SA-[A-Z0-9]{4,12}$/.test(c);
+  var ok = /^(SA|AD)-[A-Z0-9]{4,12}$/.test(c); // +188 : AD- = code d'un administrateur
   var a = document.getElementById('open');
   document.getElementById('code').textContent = ok ? c : 'Lien incomplet';
   if (ok) { var t = 'com.ilmtechlwopro://rejoindre/' + c; a.href = t; setTimeout(function () { location.href = t; }, 400); }
