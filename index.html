@@ -22,19 +22,30 @@
   dt { opacity:.7; } dd { margin:0; font-weight:600; word-break:break-word; }
   small { display:block; margin-top:10px; opacity:.75; line-height:1.4; }
   footer { margin-top:24px; font-size:.8rem; opacity:.65; line-height:1.4; }
+  /* +291 (C21) : page aux couleurs de l'entreprise pour un Devis spécial ou une Facture spéciale */
+  body.brand { background:var(--b-bg); color:var(--b-fg); }
+  body.brand .card { background:#ffffff; color:#14212e; border:0; border-top:6px solid var(--b-acc); }
+  .b-head { background:var(--b-hd); color:var(--b-hdfg); border-radius:12px; padding:22px 16px; text-align:center; }
+  .b-name { font-size:1.6rem; font-weight:800; word-break:break-word; }
+  .b-hello { margin-top:6px; font-size:1rem; opacity:.9; }
+  .b-ok { display:flex; align-items:center; gap:12px; font-size:1.25rem; font-weight:800; color:#1b7f3b; }
+  .b-ok .dot { flex:none; width:42px; height:42px; border-radius:50%; background:#1b7f3b; color:#fff; display:flex; align-items:center; justify-content:center; font-size:1.5rem; }
+  .b-warn { color:#b26a00; } .b-warn .dot { background:#b26a00; }
+  .b-sub { margin:6px 0 12px; font-size:.95rem; color:#3b4a58; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Vérifier une facture</h1>
-  <p class="sub">Entrez le code de vérification imprimé au bas d’une facture ou d’un avoir émis avec Ilmtechlwo_pro.</p>
-  <div class="card">
+  <div id="brandHead" class="b-head" hidden><div id="bName" class="b-name"></div><div id="bHello" class="b-hello"></div></div>
+  <h1 id="h1">Vérifier une facture</h1>
+  <p class="sub" id="sub">Entrez le code de vérification imprimé au bas d’une facture ou d’un avoir émis avec Ilmtechlwo_pro.</p>
+  <div class="card" id="ask">
     <label for="code">Code de vérification</label>
     <input id="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKLM">
     <button id="go" type="button">Vérifier</button>
   </div>
   <div id="out" class="card" hidden></div>
-  <footer>
+  <footer id="foot">
     Cette page ne montre jamais le nom du client ni les montants. Seuls le type, le numéro, la date d’émission, le statut, le nom de l’émetteur et une empreinte sont affichés.
     Comparez l’empreinte avec celle imprimée sur le document : si elle est différente, le document a été modifié.
     Ilmtechlwo_pro n’est pas un système de facturation certifié par l’administration fiscale.
@@ -73,6 +84,53 @@
   var KIND = { facture: 'Facture', avoir: 'Avoir', devis: 'Devis', devis_mission: 'Devis de mission', avenant: 'Avenant' };
   function status(s) { return STATUS[s] || s || '—'; }
 
+  // +291 (C21) : couleurs et texte lisible quelle que soit la couleur du document.
+  function hex(c, d) { return /^#[0-9a-fA-F]{6}$/.test(c || '') ? c : d; }
+  function light(c) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (0.299 * r + 0.587 * g + 0.114 * b) > 150; }
+  function mix(c, k) { var n = parseInt(c.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+    function m(v) { return Math.round(v + (255 - v) * k); }
+    return 'rgb(' + m(r) + ',' + m(g) + ',' + m(b) + ')'; }
+  // Page d'un Devis spécial ou d'une Facture spéciale : le nom de l'entreprise, ses couleurs, « vérifié ». Aucun autre nom.
+  function showBrand(r) {
+    var hd = hex(r.header, '#14212e'), acc = hex(r.accent, hd), name = String(r.brand || '').trim();
+    var isQuote = r.kind === 'devis';
+    var root = document.body.style;
+    root.setProperty('--b-hd', hd); root.setProperty('--b-hdfg', light(hd) ? '#14212e' : '#ffffff');
+    root.setProperty('--b-acc', acc); root.setProperty('--b-bg', mix(acc, 0.88)); root.setProperty('--b-fg', '#14212e');
+    document.body.className = 'brand';
+    document.getElementById('brandHead').hidden = false;
+    document.getElementById('bName').textContent = name || (isQuote ? 'Devis' : 'Facture');
+    document.getElementById('bHello').textContent = name ? 'Bienvenue sur la page de vérification de ' + name : 'Bienvenue sur la page de vérification';
+    ['h1', 'sub', 'ask', 'foot'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.title = (isQuote ? 'Devis vérifié' : 'Facture vérifiée') + (name ? ' — ' + name : '');
+    var bad = r.status === 'cancelled' || r.status === 'annule' || r.status === 'remplace' || r.status === 'expire';
+    out.hidden = false; out.textContent = '';
+    var t = document.createElement('div'); t.className = 'b-ok' + (bad ? ' b-warn' : '');
+    var dot = document.createElement('span'); dot.className = 'dot'; dot.textContent = bad ? '!' : '✓';
+    var tt = document.createElement('span');
+    tt.textContent = bad ? (isQuote ? 'Devis reconnu, mais ' : 'Facture reconnue, mais ') + (status(r.status) || '').toLowerCase()
+      : (isQuote ? 'Devis vérifié' : 'Facture vérifiée');
+    t.appendChild(dot); t.appendChild(tt); out.appendChild(t);
+    var sub = document.createElement('div'); sub.className = 'b-sub';
+    sub.textContent = bad ? 'Ce document est authentique, mais il n’est plus valable tel quel.'
+      : 'Ce document est authentique : tout est en ordre.';
+    out.appendChild(sub);
+    var dl = document.createElement('dl');
+    [['Document', isQuote ? 'Devis' : 'Facture'], ['Numéro', r.number || '—'], ['Date', r.issued_on || '—']].forEach(function (x) {
+      var dt = document.createElement('dt'); dt.textContent = x[0];
+      var dd = document.createElement('dd'); dd.textContent = x[1];
+      dl.appendChild(dt); dl.appendChild(dd);
+    });
+    out.appendChild(dl);
+  }
+  // Code inconnu ouvert depuis un code QR : réponse neutre, sans aucun nom d'application.
+  function showUnknownNeutral() {
+    ['h1', 'sub', 'ask', 'foot'].forEach(function (id) { document.getElementById(id).hidden = true; });
+    document.title = 'Document non reconnu';
+    show('bad', 'Document non reconnu', null, 'Ce code ne correspond à aucun document enregistré : ne le considérez pas comme vérifié.');
+  }
+  var fromQr = false;
+
   function check() {
     var code = clean(input.value);
     if (code.length !== 12) { show('bad', 'Code incomplet', null, 'Le code a 12 caractères (lettres et chiffres), par exemple ABCD-EFGH-JKLM.'); return; }
@@ -85,6 +143,8 @@
       if (!res.ok) throw new Error('HTTP ' + res.status);
       return res.json();
     }).then(function (r) {
+      if ((!r || r.authentic !== true) && fromQr) { showUnknownNeutral(); return; }
+      if (r && r.special === true) { showBrand(r); return; }
       if (!r || r.authentic !== true) {
         show('bad', 'Code inconnu', null, 'Aucun document ne porte ce code. Vérifiez la saisie. Si le code est correct, ce document n’est pas enregistré : ne le considérez pas comme vérifié.');
         return;
@@ -115,7 +175,7 @@
   go.addEventListener('click', check);
   input.addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
   var p = new URLSearchParams(location.search).get('code');
-  if (p) { input.value = p; check(); }
+  if (p) { fromQr = true; input.value = p; check(); }
 })();
 </script>
 </body>

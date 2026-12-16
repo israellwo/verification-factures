@@ -20,6 +20,7 @@
   <p><small>Rien ne s'ouvre ? Installez ILMTech LWO depuis Google Play, connectez-vous avec votre compte, puis ouvrez « Mes missions ».</small></p>
 </div>
 <script>
+  // Le lien contient seulement l'identifiant de la mission : le devis ne s'affiche que dans l'application, pour le client connecté.
   var m = (new URLSearchParams(location.search).get('m') || '').toLowerCase();
   var ok = /^[0-9a-f-]{36}$/.test(m);
   var target = ok ? 'com.ilmtechlwopro://devis/' + m : '';
